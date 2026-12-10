@@ -25,7 +25,7 @@ const STAGE_LABELS: Record<number, string> = {
 const DEDICATION_LINES = [
   "life is HARD but atleast i have you",
   "Thannnkyouuuu from bottom of my heart for always being there for meee!!!!!",
-  "i would always choose you in every lifetime again and againnnn...",
+  "i would always choose you in every lifetime again and againnnn❤️...",
 ];
 
 export default function LilyBouquetScene({
