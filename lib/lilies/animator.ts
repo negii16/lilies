@@ -9,6 +9,7 @@ export interface SceneEffectsHandles {
   rimLight: THREE.DirectionalLight;
   pollenMaterial: THREE.PointsMaterial;
   starMaterial: THREE.PointsMaterial;
+  messageLines?: (HTMLElement | null)[];
 }
 
 export interface BouquetAnimationController {
@@ -282,7 +283,32 @@ export function createBouquetAnimator(
     tl.to({}, { duration: totalEnd - tl.duration() }, tl.duration());
   }
 
+  // Reveal heartfelt lines gracefully below the bouquet during Stage 3 -> Stage 4
+  const validLines = (effects.messageLines ?? []).filter(
+    (el): el is HTMLElement => el !== null
+  );
+  if (validLines.length > 0) {
+    gsap.set(validLines, { opacity: 0, y: 12, filter: "blur(5px)" });
+    validLines.forEach((lineEl, idx) => {
+      tl.fromTo(
+        lineEl,
+        { opacity: 0, y: 12, filter: "blur(5px)" },
+        {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
+          duration: 1.05 + idx * 0.1,
+          ease: "power2.out",
+        },
+        4.85 + idx * 0.82
+      );
+    });
+  }
+
   const resetAllStates = () => {
+    if (validLines.length > 0) {
+      gsap.set(validLines, { opacity: 0, y: 12, filter: "blur(5px)" });
+    }
     bouquet.flowers.forEach((flower) => {
       flower.stemGeo.setDrawRange(0, 0);
       flower.leaves.forEach((leaf) => {

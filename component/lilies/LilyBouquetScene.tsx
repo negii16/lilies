@@ -22,10 +22,17 @@ const STAGE_LABELS: Record<number, string> = {
   4: "Full bouquet",
 };
 
+const DEDICATION_LINES = [
+  "life is HARD but atleast i have you",
+  "Thannnkyouuuu from bottom of my heart for always being there for meee!!!!!",
+  "i would always choose you in every lifetime again and againnnn...",
+];
+
 export default function LilyBouquetScene({
   config = DEFAULT_BOUQUET_CONFIG,
 }: LilyBouquetSceneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const lineRefs = useRef<(HTMLParagraphElement | null)[]>([]);
   const animatorRef = useRef<BouquetAnimationController | null>(null);
   const [stage, setStage] = useState<number>(1);
   const [speed, setSpeed] = useState<number>(config.animation.speed);
@@ -156,6 +163,7 @@ export default function LilyBouquetScene({
         rimLight,
         pollenMaterial: particles.pollenMaterial,
         starMaterial: particles.starMaterial,
+        messageLines: lineRefs.current,
       },
       config,
       (nextStage) => setStage(nextStage)
@@ -225,8 +233,32 @@ export default function LilyBouquetScene({
         aria-label="Animated 3D bouquet of blooming lilies"
       />
 
+      {/* Heartfelt dedication lines animated below the bouquet */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-10 flex justify-center px-5 sm:bottom-18">
+        <div className="max-w-xl space-y-1.5 text-center font-serif italic tracking-wide">
+          {DEDICATION_LINES.map((line, index) => (
+            <p
+              key={index}
+              ref={(el) => {
+                lineRefs.current[index] = el;
+              }}
+              style={{ opacity: 0 }}
+              className={
+                index === 0
+                  ? "text-xs leading-relaxed text-amber-50/95 drop-shadow-[0_2px_12px_rgba(255,215,170,0.3)] sm:text-sm"
+                  : index === 1
+                    ? "text-xs leading-relaxed text-rose-100/90 drop-shadow-[0_2px_12px_rgba(255,190,210,0.28)] sm:text-sm"
+                    : "text-xs leading-relaxed text-amber-100/90 drop-shadow-[0_2px_14px_rgba(255,220,165,0.35)] sm:text-sm"
+              }
+            >
+              {line}
+            </p>
+          ))}
+        </div>
+      </div>
+
       {/* Minimal, non-intrusive floating playback bar */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-10 flex items-center justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-3.5 z-10 flex items-center justify-center px-4">
         <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/10 bg-black/55 px-4 py-2 text-xs text-white/80 backdrop-blur-md transition-opacity duration-500">
           <span className="flex items-center gap-2 tracking-wide">
             <span
