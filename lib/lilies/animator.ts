@@ -283,13 +283,19 @@ export function createBouquetAnimator(
     tl.to({}, { duration: totalEnd - tl.duration() }, tl.duration());
   }
 
-  // Reveal heartfelt lines gracefully below the bouquet during Stage 3 -> Stage 4
+  // Reveal heartfelt lines synced to Growing Stems -> Buds Forming -> Full Bouquet
   const validLines = (effects.messageLines ?? []).filter(
     (el): el is HTMLElement => el !== null
   );
   if (validLines.length > 0) {
+    const lineStartTimes = [
+      config.animation.stemStage.start + 0.35,
+      config.animation.budStage.start + 0.1,
+      config.animation.bouquetStage.start + 0.15,
+    ];
     gsap.set(validLines, { opacity: 0, y: 12, filter: "blur(5px)" });
     validLines.forEach((lineEl, idx) => {
+      const startTime = lineStartTimes[idx] ?? config.animation.bouquetStage.start;
       tl.fromTo(
         lineEl,
         { opacity: 0, y: 12, filter: "blur(5px)" },
@@ -297,10 +303,10 @@ export function createBouquetAnimator(
           opacity: 1,
           y: 0,
           filter: "blur(0px)",
-          duration: 1.05 + idx * 0.1,
+          duration: 1.05,
           ease: "power2.out",
         },
-        4.85 + idx * 0.82
+        startTime
       );
     });
   }
